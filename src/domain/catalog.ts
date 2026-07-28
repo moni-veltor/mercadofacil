@@ -25,7 +25,8 @@ export const categories: Category[] = [
     name: "Despensa",
     emoji: "🍚",
     subcategories: [
-      "Arroz y granos",
+      "Arroz",
+      "Granos",
       "Aceites y vinagres",
       "Atunes, enlatados y conservas",
       "Café y chocolate",

@@ -2,11 +2,14 @@
 
 import { useMemo, useState } from "react";
 import { Search, ShoppingBasket, ShoppingCart } from "lucide-react";
-import { fontBody, fontDisplay, theme } from "@/core/theme";
+import { money } from "@/core/format";
+import { fontBody, fontDisplay, fontMono, theme } from "@/core/theme";
 import { categories } from "@/domain/catalog";
 import { products } from "@/domain/products";
 import { cheapest, savings } from "@/domain/pricing";
 import { productUnit, unitPrice } from "@/domain/units";
+import { matchProduct } from "@/domain/search";
+import { computeBasket } from "@/domain/basket";
 import type { Product } from "@/domain/types";
 import { ProductCard } from "@/modules/catalog/ProductCard";
 import { useBasket } from "@/modules/basket/useBasket";
@@ -27,15 +30,12 @@ export function MercadoApp() {
   const [sort, setSort] = useState<SortKey>("relevancia");
   const [view, setView] = useState<"catalog" | "list">("catalog");
   const basket = useBasket();
+  const basketResult = useMemo(() => computeBasket(basket.items, products), [basket.items]);
 
   const sorted = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const arr = products.filter((p) => {
-      const inCat = category === TODO || p.categoryId === category;
-      const match =
-        !q || p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q);
-      return inCat && match;
-    });
+    const arr = products.filter(
+      (p) => (category === TODO || p.categoryId === category) && matchProduct(query, p),
+    );
     if (sort === "precio") {
       arr.sort((a, b) => (cheapest(a)?.price ?? Infinity) - (cheapest(b)?.price ?? Infinity));
     } else if (sort === "unitario") {
@@ -130,7 +130,10 @@ export function MercadoApp() {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 py-4">
+      <main
+        className="max-w-6xl mx-auto px-4 py-4"
+        style={{ paddingBottom: view === "catalog" && basket.count > 0 ? 96 : undefined }}
+      >
         {view === "list" ? (
           <BasketView
             items={basket.items}
@@ -191,6 +194,29 @@ export function MercadoApp() {
       <footer className="max-w-6xl mx-auto px-4 py-8 text-center text-[11px]" style={{ color: theme.muted }}>
         MercadoFácil · Comparador de precios · Colombia
       </footer>
+
+      {/* Barra fija: avance de la lista mientras compras */}
+      {view === "catalog" && basket.count > 0 && (
+        <div className="fixed bottom-0 left-0 right-0 z-20" style={{ background: theme.primary }}>
+          <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="text-[11px]" style={{ color: "rgba(255,255,255,0.85)" }}>
+                {basket.count} en tu lista · mejor precio total
+              </div>
+              <div className="text-base leading-tight" style={{ ...fontMono, color: "#fff" }}>
+                {money(basketResult.combinationTotal)}
+              </div>
+            </div>
+            <button
+              onClick={() => setView("list")}
+              className="shrink-0 px-4 py-2 rounded-xl text-sm font-medium"
+              style={{ background: "#fff", color: theme.primary }}
+            >
+              Ver mi mercado →
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

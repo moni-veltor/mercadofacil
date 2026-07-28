@@ -13,15 +13,15 @@ export const products: Product[] = [
   { id: "familia-x12", name: "Papel higiénico Doble Hoja x12", brand: "Familia", size: "12 rollos", categoryId: "aseo", subcategory: "Papel higiénico", prices: { exito: 21900, jumbo: 22500, olimpica: 20990 } },
 
   // ---- Despensa ----
-  { id: "arroz-diana-5000", name: "Arroz Blanco", brand: "Diana", size: "5000 g", categoryId: "despensa", subcategory: "Arroz y granos", prices: { exito: 21900, jumbo: 22400, olimpica: 21500 } },
-  { id: "arroz-roa-500", name: "Arroz Blanco", brand: "Roa", size: "500 g", categoryId: "despensa", subcategory: "Arroz y granos", prices: { exito: 2650, jumbo: 2800, olimpica: 2590 } },
+  { id: "arroz-diana-5000", name: "Arroz Blanco", brand: "Diana", size: "5000 g", categoryId: "despensa", subcategory: "Arroz", prices: { exito: 21900, jumbo: 22400, olimpica: 21500 } },
+  { id: "arroz-roa-500", name: "Arroz Blanco", brand: "Roa", size: "500 g", categoryId: "despensa", subcategory: "Arroz", prices: { exito: 2650, jumbo: 2800, olimpica: 2590 } },
   { id: "aceite-gourmet-3000", name: "Aceite Vegetal", brand: "Gourmet", size: "3000 ml", categoryId: "despensa", subcategory: "Aceites y vinagres", prices: { exito: 32900, jumbo: 31900, olimpica: 33500 } },
   { id: "aceite-premier-1000", name: "Aceite de Girasol", brand: "Premier", size: "1000 ml", categoryId: "despensa", subcategory: "Aceites y vinagres", prices: { exito: 12900, jumbo: 13200, olimpica: 12500 } },
   { id: "atun-vancamps", name: "Atún Lomitos en Agua", brand: "Van Camp's", size: "160 g", categoryId: "despensa", subcategory: "Atunes, enlatados y conservas", prices: { exito: 6490, jumbo: 5990, olimpica: 6200 } },
   { id: "cafe-sellorojo-500", name: "Café Molido", brand: "Sello Rojo", size: "500 g", categoryId: "despensa", subcategory: "Café y chocolate", prices: { exito: 18900, jumbo: 19400, olimpica: 18500 } },
   { id: "chocolate-corona", name: "Chocolate Amargo pastillas", brand: "Corona", size: "500 g", categoryId: "despensa", subcategory: "Café y chocolate", prices: { exito: 9900, jumbo: 10200, olimpica: 9600 } },
   { id: "pasta-doria-500", name: "Espagueti", brand: "Doria", size: "500 g", categoryId: "despensa", subcategory: "Pastas", prices: { exito: 4290, jumbo: 4100, olimpica: 4390 } },
-  { id: "lenteja-500", name: "Lenteja", brand: "Diana", size: "500 g", categoryId: "despensa", subcategory: "Arroz y granos", prices: { exito: 3990, jumbo: 4200, olimpica: 3850 } },
+  { id: "lenteja-500", name: "Lenteja", brand: "Diana", size: "500 g", categoryId: "despensa", subcategory: "Granos", prices: { exito: 3990, jumbo: 4200, olimpica: 3850 } },
   { id: "salsa-fruco-400", name: "Salsa de Tomate", brand: "Fruco", size: "400 g", categoryId: "despensa", subcategory: "Salsas y condimentos", prices: { exito: 7290, jumbo: 6990, olimpica: 7100 } },
 
   // ---- Lácteos, huevos y refrigerados ----
