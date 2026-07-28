@@ -1,17 +1,21 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Search, ShoppingBasket } from "lucide-react";
+import { Search, ShoppingBasket, ShoppingCart } from "lucide-react";
 import { fontBody, fontDisplay, theme } from "@/core/theme";
 import { categories } from "@/domain/catalog";
 import { products } from "@/domain/products";
 import { ProductCard } from "@/modules/catalog/ProductCard";
+import { useBasket } from "@/modules/basket/useBasket";
+import { BasketView } from "@/modules/basket/BasketView";
 
 const TODO = "todo";
 
 export function MercadoApp() {
   const [category, setCategory] = useState<string>(TODO);
   const [query, setQuery] = useState("");
+  const [view, setView] = useState<"catalog" | "list">("catalog");
+  const basket = useBasket();
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -32,20 +36,27 @@ export function MercadoApp() {
       >
         <div className="max-w-6xl mx-auto px-4 py-3">
           <div className="flex items-center gap-3">
-            <div
-              className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-              style={{ background: theme.primary }}
+            <button
+              onClick={() => setView("catalog")}
+              className="flex items-center gap-2 shrink-0"
+              aria-label="Inicio"
             >
-              <ShoppingBasket size={18} color="#fff" />
-            </div>
-            <div className="mr-2">
-              <div className="text-lg leading-none" style={fontDisplay}>
-                Mercado<span style={{ color: theme.primary }}>Fácil</span>
+              <div
+                className="w-9 h-9 rounded-xl flex items-center justify-center"
+                style={{ background: theme.primary }}
+              >
+                <ShoppingBasket size={18} color="#fff" />
               </div>
-              <div className="text-[11px]" style={{ color: theme.muted }}>
-                Compara y ahorra en tu mercado
+              <div className="text-left hidden sm:block">
+                <div className="text-lg leading-none" style={fontDisplay}>
+                  Mercado<span style={{ color: theme.primary }}>Fácil</span>
+                </div>
+                <div className="text-[11px]" style={{ color: theme.muted }}>
+                  Compara y ahorra
+                </div>
               </div>
-            </div>
+            </button>
+
             <div className="flex-1 relative">
               <Search
                 size={16}
@@ -54,53 +65,94 @@ export function MercadoApp() {
               />
               <input
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setView("catalog");
+                }}
                 placeholder="Busca un producto o marca…"
                 className="w-full pl-9 pr-3 py-2.5 rounded-xl text-sm outline-none"
                 style={{ background: theme.bg, border: `1px solid ${theme.border}` }}
               />
             </div>
+
+            <button
+              onClick={() => setView("list")}
+              className="relative shrink-0 w-10 h-10 rounded-xl flex items-center justify-center"
+              style={{ background: theme.bg, border: `1px solid ${theme.border}` }}
+              aria-label="Mi lista"
+            >
+              <ShoppingCart size={18} color={theme.ink} />
+              {basket.count > 0 && (
+                <span
+                  className="absolute -top-1.5 -right-1.5 min-w-4 h-4 px-1 rounded-full text-[10px] font-bold flex items-center justify-center"
+                  style={{ background: theme.accent, color: "#fff" }}
+                >
+                  {basket.count}
+                </span>
+              )}
+            </button>
           </div>
 
-          {/* Chips de categorías */}
-          <div className="flex gap-2 mt-3 overflow-x-auto no-scrollbar">
-            <Chip active={category === TODO} onClick={() => setCategory(TODO)} label="Todo" emoji="🛒" />
-            {categories.map((c) => (
-              <Chip
-                key={c.id}
-                active={category === c.id}
-                onClick={() => setCategory(c.id)}
-                label={c.name}
-                emoji={c.emoji}
-              />
-            ))}
-          </div>
+          {/* Chips de categorías (solo en catálogo) */}
+          {view === "catalog" && (
+            <div className="flex gap-2 mt-3 overflow-x-auto no-scrollbar">
+              <Chip active={category === TODO} onClick={() => setCategory(TODO)} label="Todo" emoji="🛒" />
+              {categories.map((c) => (
+                <Chip
+                  key={c.id}
+                  active={category === c.id}
+                  onClick={() => setCategory(c.id)}
+                  label={c.name}
+                  emoji={c.emoji}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </header>
 
       <main className="max-w-6xl mx-auto px-4 py-4">
-        {/* Aviso datos demo */}
-        <div
-          className="text-[11px] rounded-lg px-3 py-2 mb-4"
-          style={{ background: theme.accentLight, color: theme.accent }}
-        >
-          Precios de muestra (demo). Próximamente con datos reales de cada cadena.
-        </div>
-
-        <div className="text-xs mb-3" style={{ color: theme.muted }}>
-          {filtered.length} producto{filtered.length === 1 ? "" : "s"}
-        </div>
-
-        {filtered.length === 0 ? (
-          <div className="text-sm text-center py-16" style={{ color: theme.muted }}>
-            No encontramos productos. Prueba con otra búsqueda o categoría.
-          </div>
+        {view === "list" ? (
+          <BasketView
+            items={basket.items}
+            products={products}
+            onAdd={basket.add}
+            onDec={basket.dec}
+            onRemove={basket.remove}
+            onClear={basket.clear}
+            onBack={() => setView("catalog")}
+          />
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-            {filtered.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
+          <>
+            <div
+              className="text-[11px] rounded-lg px-3 py-2 mb-4"
+              style={{ background: theme.accentLight, color: theme.accent }}
+            >
+              Precios de muestra (demo). Próximamente con datos reales de cada cadena.
+            </div>
+
+            <div className="text-xs mb-3" style={{ color: theme.muted }}>
+              {filtered.length} producto{filtered.length === 1 ? "" : "s"}
+            </div>
+
+            {filtered.length === 0 ? (
+              <div className="text-sm text-center py-16" style={{ color: theme.muted }}>
+                No encontramos productos. Prueba con otra búsqueda o categoría.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+                {filtered.map((p) => (
+                  <ProductCard
+                    key={p.id}
+                    product={p}
+                    qty={basket.qtyOf(p.id)}
+                    onAdd={() => basket.add(p.id)}
+                    onDec={() => basket.dec(p.id)}
+                  />
+                ))}
+              </div>
+            )}
+          </>
         )}
       </main>
 

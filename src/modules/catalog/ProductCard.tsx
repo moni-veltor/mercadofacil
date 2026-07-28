@@ -5,7 +5,17 @@ import { retailers } from "@/domain/retailers";
 import { cheapest, savings } from "@/domain/pricing";
 import type { Product } from "@/domain/types";
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({
+  product,
+  qty,
+  onAdd,
+  onDec,
+}: {
+  product: Product;
+  qty: number;
+  onAdd: () => void;
+  onDec: () => void;
+}) {
   const emoji = categoryById(product.categoryId)?.emoji ?? "🛒";
   const best = cheapest(product);
   const ahorro = savings(product);
@@ -78,6 +88,31 @@ export function ProductCard({ product }: { product: Product }) {
           style={{ background: theme.accentLight, color: theme.accent }}
         >
           Ahorra hasta {money(ahorro)}
+        </div>
+      )}
+
+      {qty === 0 ? (
+        <button
+          onClick={onAdd}
+          className="mt-2.5 w-full py-2 rounded-lg text-xs font-medium"
+          style={{ background: theme.primary, color: "#fff" }}
+        >
+          + Agregar a mi lista
+        </button>
+      ) : (
+        <div
+          className="mt-2.5 flex items-center justify-between rounded-lg"
+          style={{ border: `1px solid ${theme.primary}` }}
+        >
+          <button onClick={onDec} className="px-4 py-1.5 text-base" style={{ color: theme.primary }} aria-label="Quitar uno">
+            −
+          </button>
+          <span className="text-xs font-medium" style={{ color: theme.ink }}>
+            {qty} en tu lista
+          </span>
+          <button onClick={onAdd} className="px-4 py-1.5 text-base" style={{ color: theme.primary }} aria-label="Agregar uno">
+            +
+          </button>
         </div>
       )}
     </div>
