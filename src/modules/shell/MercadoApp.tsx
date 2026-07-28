@@ -5,27 +5,46 @@ import { Search, ShoppingBasket, ShoppingCart } from "lucide-react";
 import { fontBody, fontDisplay, theme } from "@/core/theme";
 import { categories } from "@/domain/catalog";
 import { products } from "@/domain/products";
+import { cheapest, savings } from "@/domain/pricing";
+import { productUnit, unitPrice } from "@/domain/units";
+import type { Product } from "@/domain/types";
 import { ProductCard } from "@/modules/catalog/ProductCard";
 import { useBasket } from "@/modules/basket/useBasket";
 import { BasketView } from "@/modules/basket/BasketView";
 
 const TODO = "todo";
 
+type SortKey = "relevancia" | "precio" | "unitario" | "ahorro";
+
+function bestUnitValue(p: Product): number {
+  const b = cheapest(p);
+  return b ? unitPrice(b.price, productUnit(p)).value : Infinity;
+}
+
 export function MercadoApp() {
   const [category, setCategory] = useState<string>(TODO);
   const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<SortKey>("relevancia");
   const [view, setView] = useState<"catalog" | "list">("catalog");
   const basket = useBasket();
 
-  const filtered = useMemo(() => {
+  const sorted = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return products.filter((p) => {
+    const arr = products.filter((p) => {
       const inCat = category === TODO || p.categoryId === category;
       const match =
         !q || p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q);
       return inCat && match;
     });
-  }, [category, query]);
+    if (sort === "precio") {
+      arr.sort((a, b) => (cheapest(a)?.price ?? Infinity) - (cheapest(b)?.price ?? Infinity));
+    } else if (sort === "unitario") {
+      arr.sort((a, b) => bestUnitValue(a) - bestUnitValue(b));
+    } else if (sort === "ahorro") {
+      arr.sort((a, b) => savings(b) - savings(a));
+    }
+    return arr;
+  }, [category, query, sort]);
 
   return (
     <div className="min-h-screen" style={{ background: theme.bg, color: theme.ink, ...fontBody }}>
@@ -131,17 +150,30 @@ export function MercadoApp() {
               Precios de muestra (demo). Próximamente con datos reales de cada cadena.
             </div>
 
-            <div className="text-xs mb-3" style={{ color: theme.muted }}>
-              {filtered.length} producto{filtered.length === 1 ? "" : "s"}
+            <div className="flex items-center justify-between mb-3 gap-3">
+              <div className="text-xs" style={{ color: theme.muted }}>
+                {sorted.length} producto{sorted.length === 1 ? "" : "s"}
+              </div>
+              <select
+                value={sort}
+                onChange={(e) => setSort(e.target.value as SortKey)}
+                className="text-xs rounded-lg px-2 py-1.5 outline-none"
+                style={{ background: theme.surface, border: `1px solid ${theme.border}`, color: theme.ink }}
+              >
+                <option value="relevancia">Ordenar: Relevancia</option>
+                <option value="precio">Precio más bajo</option>
+                <option value="unitario">Precio unitario</option>
+                <option value="ahorro">Mayor ahorro</option>
+              </select>
             </div>
 
-            {filtered.length === 0 ? (
+            {sorted.length === 0 ? (
               <div className="text-sm text-center py-16" style={{ color: theme.muted }}>
                 No encontramos productos. Prueba con otra búsqueda o categoría.
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-                {filtered.map((p) => (
+                {sorted.map((p) => (
                   <ProductCard
                     key={p.id}
                     product={p}

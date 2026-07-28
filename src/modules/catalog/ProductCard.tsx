@@ -3,6 +3,7 @@ import { fontMono, theme } from "@/core/theme";
 import { categoryById } from "@/domain/catalog";
 import { retailers } from "@/domain/retailers";
 import { cheapest, savings } from "@/domain/pricing";
+import { productUnit, unitPrice } from "@/domain/units";
 import type { Product } from "@/domain/types";
 
 export function ProductCard({
@@ -19,6 +20,7 @@ export function ProductCard({
   const emoji = categoryById(product.categoryId)?.emoji ?? "🛒";
   const best = cheapest(product);
   const ahorro = savings(product);
+  const up = best ? unitPrice(best.price, productUnit(product)) : null;
 
   return (
     <div
@@ -39,7 +41,12 @@ export function ProductCard({
           <div className="text-sm font-medium leading-tight line-clamp-2" style={{ color: theme.ink }}>
             {product.name}
           </div>
-          <div className="text-[11px]" style={{ color: theme.muted }}>{product.size}</div>
+          <div className="text-[11px]" style={{ color: theme.muted }}>
+            {product.size}
+            {up && (
+              <span style={{ color: theme.primary }}> · {money(up.value)}/{up.label}</span>
+            )}
+          </div>
         </div>
       </div>
 

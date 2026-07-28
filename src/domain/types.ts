@@ -16,6 +16,14 @@ export interface Category {
   subcategories: string[];
 }
 
+export type UnitType = "g" | "ml" | "un";
+
+/** Cantidad normalizada del producto para el precio unitario. */
+export interface Unit {
+  amount: number;
+  type: UnitType;
+}
+
 export interface Product {
   id: string;
   name: string;
@@ -25,4 +33,6 @@ export interface Product {
   subcategory?: string;
   /** Precio (COP) por cadena. Una cadena puede no tener el producto. */
   prices: Partial<Record<RetailerId, number>>;
+  /** Unidad normalizada (opcional). Si falta, se deriva de `size`. */
+  unit?: Unit;
 }
