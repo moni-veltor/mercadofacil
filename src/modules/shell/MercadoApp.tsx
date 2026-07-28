@@ -1,0 +1,139 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { Search, ShoppingBasket } from "lucide-react";
+import { fontBody, fontDisplay, theme } from "@/core/theme";
+import { categories } from "@/domain/catalog";
+import { products } from "@/domain/products";
+import { ProductCard } from "@/modules/catalog/ProductCard";
+
+const TODO = "todo";
+
+export function MercadoApp() {
+  const [category, setCategory] = useState<string>(TODO);
+  const [query, setQuery] = useState("");
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return products.filter((p) => {
+      const inCat = category === TODO || p.categoryId === category;
+      const match =
+        !q || p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q);
+      return inCat && match;
+    });
+  }, [category, query]);
+
+  return (
+    <div className="min-h-screen" style={{ background: theme.bg, color: theme.ink, ...fontBody }}>
+      {/* Header */}
+      <header
+        className="sticky top-0 z-10"
+        style={{ background: theme.surface, borderBottom: `1px solid ${theme.border}` }}
+      >
+        <div className="max-w-6xl mx-auto px-4 py-3">
+          <div className="flex items-center gap-3">
+            <div
+              className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+              style={{ background: theme.primary }}
+            >
+              <ShoppingBasket size={18} color="#fff" />
+            </div>
+            <div className="mr-2">
+              <div className="text-lg leading-none" style={fontDisplay}>
+                Mercado<span style={{ color: theme.primary }}>Fácil</span>
+              </div>
+              <div className="text-[11px]" style={{ color: theme.muted }}>
+                Compara y ahorra en tu mercado
+              </div>
+            </div>
+            <div className="flex-1 relative">
+              <Search
+                size={16}
+                color={theme.muted}
+                style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)" }}
+              />
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Busca un producto o marca…"
+                className="w-full pl-9 pr-3 py-2.5 rounded-xl text-sm outline-none"
+                style={{ background: theme.bg, border: `1px solid ${theme.border}` }}
+              />
+            </div>
+          </div>
+
+          {/* Chips de categorías */}
+          <div className="flex gap-2 mt-3 overflow-x-auto no-scrollbar">
+            <Chip active={category === TODO} onClick={() => setCategory(TODO)} label="Todo" emoji="🛒" />
+            {categories.map((c) => (
+              <Chip
+                key={c.id}
+                active={category === c.id}
+                onClick={() => setCategory(c.id)}
+                label={c.name}
+                emoji={c.emoji}
+              />
+            ))}
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-6xl mx-auto px-4 py-4">
+        {/* Aviso datos demo */}
+        <div
+          className="text-[11px] rounded-lg px-3 py-2 mb-4"
+          style={{ background: theme.accentLight, color: theme.accent }}
+        >
+          Precios de muestra (demo). Próximamente con datos reales de cada cadena.
+        </div>
+
+        <div className="text-xs mb-3" style={{ color: theme.muted }}>
+          {filtered.length} producto{filtered.length === 1 ? "" : "s"}
+        </div>
+
+        {filtered.length === 0 ? (
+          <div className="text-sm text-center py-16" style={{ color: theme.muted }}>
+            No encontramos productos. Prueba con otra búsqueda o categoría.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+            {filtered.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        )}
+      </main>
+
+      <footer className="max-w-6xl mx-auto px-4 py-8 text-center text-[11px]" style={{ color: theme.muted }}>
+        MercadoFácil · Comparador de precios · Colombia
+      </footer>
+    </div>
+  );
+}
+
+function Chip({
+  active,
+  onClick,
+  label,
+  emoji,
+}: {
+  active: boolean;
+  onClick: () => void;
+  label: string;
+  emoji: string;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className="flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium shrink-0"
+      style={{
+        background: active ? theme.primary : theme.surface,
+        color: active ? "#fff" : theme.ink,
+        border: `1px solid ${active ? theme.primary : theme.border}`,
+      }}
+    >
+      <span>{emoji}</span>
+      {label}
+    </button>
+  );
+}
