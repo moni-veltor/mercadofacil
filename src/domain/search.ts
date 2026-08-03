@@ -9,16 +9,14 @@ function normalize(s: string): string {
     .replace(/\p{Diacritic}/gu, "");
 }
 
-function sharedPrefix(a: string, b: string): number {
-  let i = 0;
-  while (i < a.length && i < b.length && a[i] === b[i]) i++;
-  return i;
-}
-
-// Dos "palabras" hacen match si una es prefijo de la otra, o comparten una raíz
-// de 4+ letras. Esto tolera plurales ("arroces" ↔ "arroz" comparten "arro").
-function tokensMatch(q: string, p: string): boolean {
-  return p.startsWith(q) || q.startsWith(p) || sharedPrefix(q, p) >= 4;
+// Reduce un término a su forma singular aproximada (español):
+//  arroces → arroz · aceites → aceite · papeles → papel · huevos → huevo
+// No busca ser lingüísticamente perfecto, solo consistente para emparejar.
+function stem(w: string): string {
+  if (w.length > 4 && w.endsWith("ces")) return w.slice(0, -3) + "z"; // arroces→arroz
+  if (w.length > 4 && w.endsWith("es")) return w.slice(0, -2); // papeles→papel
+  if (w.length > 3 && w.endsWith("s")) return w.slice(0, -1); // aceites→aceite
+  return w;
 }
 
 // Texto buscable: marca + nombre + subcategoría + categoría.
@@ -29,12 +27,21 @@ export function searchableText(product: Product): string {
   );
 }
 
-/** Match tolerante (sin tildes, con plurales, por categoría). AND entre palabras. */
+/**
+ * Match tolerante: sin tildes, con plurales, por nombre/marca/subcategoría.
+ * Cada palabra buscada (en singular) debe ser prefijo de —o igual a— alguna
+ * palabra del producto. Así "arroz" trae arroces pero NO banano ni papa.
+ */
 export function matchProduct(query: string, product: Product): boolean {
   const q = normalize(query).trim();
   if (!q) return true;
-  const qTokens = q.split(/\s+/).filter((t) => t.length >= 2);
-  if (qTokens.length === 0) return true;
-  const pTokens = searchableText(product).split(/\s+/).filter(Boolean);
-  return qTokens.every((qt) => pTokens.some((pt) => tokensMatch(qt, pt)));
+  const qStems = q
+    .split(/\s+/)
+    .filter((t) => t.length >= 2)
+    .map(stem);
+  if (qStems.length === 0) return true;
+  const pTokens = searchableText(product)
+    .split(/\s+/)
+    .filter((t) => t.length >= 2);
+  return qStems.every((qs) => pTokens.some((pt) => pt === qs || pt.startsWith(qs)));
 }
